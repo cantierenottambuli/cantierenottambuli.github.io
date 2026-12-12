@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 · Cantiere Nottambuli</title>
+<meta name="description" content="Il progetto del Cantiere Nottambuli per il Carnevale di Foiano 2027: carro, relazione e mascherata.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html">Cantiere Nottambuli</a><nav aria-label="Menu principale"><a href="chi-siamo.html">Chi siamo</a><a href="storia.html">La nostra storia</a><a href="2027.html" aria-current="page">2027</a><a href="attivita.html">Eventi</a><a href="associarsi.html">Associarsi</a><a href="catalogo.html">Catalogo</a><a href="contatti.html">Contatti</a></nav></div></header>
+<div class="nastro" aria-hidden="true"></div>
+<main><div class="wrap"><h1>2027</h1>
+<figure class="grande"><img src="foto/2027/carro.jpg" alt="Bozzetto del carro 2027" onerror="this.parentNode.hidden=true"></figure>
+<!-- MODIFICA: titolo del carro 2027 -->
+<h2>[Titolo del carro]</h2>
+<h3>La relazione</h3>
+<p>[Qui la relazione del progetto: il tema, il messaggio, le idee dietro il carro.]</p>
+<h3>La mascherata</h3>
+<figure class="grande"><img src="foto/2027/mascherata.jpg" alt="Bozzetto della mascherata 2027" onerror="this.parentNode.hidden=true"></figure>
+<p>[Qui la descrizione della mascherata: la coreografia che accompagna il carro.]</p></div></main>
+<footer><div class="wrap">© 2026 Cantiere Nottambuli · [Codice fiscale / dati associazione]</div></footer></body></html>
