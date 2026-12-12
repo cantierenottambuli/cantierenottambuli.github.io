@@ -45,7 +45,7 @@ $("ordine-form").addEventListener("submit",async e=>{
   const r=await fetch("https://formsubmit.co/ajax/"+MAIL,{method:"POST",headers:{Accept:"application/json"},body:f});
   const d=await r.json().catch(()=>({}));
   if(r.ok&&(d.success===true||d.success==="true")){
-   msg("Richiesta inviata! Ti abbiamo mandato una email di conferma (controlla anche lo spam).",true);
+   msg("Richiesta inviata! Ti contatteremo appena pronti.",true);
    e.target.reset();
   }else{throw new Error(d.message||("errore "+r.status));}
  }catch(err){
