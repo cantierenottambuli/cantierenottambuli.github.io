@@ -6,16 +6,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"><style>
 .prezzo{font-family:"Archivo Black","Arial Black",sans-serif;font-size:1.3rem;text-align:right;white-space:nowrap;user-select:none}
-ul.eventi>li.capo{display:grid;grid-template-columns:auto 1fr auto;gap:.6rem 1rem;align-items:center}
-.capo>div{flex:none}.capo .scelte{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.4rem}
-.qta{display:inline-flex;align-items:center;gap:.4rem;font-size:1rem}
-.qta .qt{margin-right:.2rem}
 .meno,.piu{width:2.4rem;height:2.4rem;font:inherit;font-size:1.3rem;line-height:1;background:var(--bianco);border:2px solid var(--inchiostro);cursor:pointer;padding:0}
 .meno:hover,.piu:hover{background:var(--giallo)}
-.qta input[type=number]{width:3rem;text-align:center;-moz-appearance:textfield;appearance:textfield}
 .qta input::-webkit-outer-spin-button,.qta input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-ul.eventi>li.capo{scroll-margin-top:5rem}
-ul.eventi>li.capo:target{background:#fff3c4;box-shadow:0 0 0 .6rem #fff3c4}
 #ordine-titolo{margin-top:5rem;padding-top:2.2rem;border-top:6px solid var(--inchiostro);font-size:clamp(1.6rem,6vw,2.2rem);scroll-margin-top:1rem}
 .libro{text-align:center;margin:1rem 0 .5rem}
 .comandi{display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-top:1rem}
@@ -30,7 +23,7 @@ ul.eventi>li.capo:target{background:#fff3c4;box-shadow:0 0 0 .6rem #fff3c4}
 .salti{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0}
 .salti a{border:3px solid var(--inchiostro);background:var(--bianco);color:var(--inchiostro);padding:.4rem .9rem;text-decoration:none;font-size:1rem}
 .salti a:hover{background:var(--giallo)}
-.thumb{width:72px;height:72px;border:3px solid var(--inchiostro);border-radius:50%;background:#e3e5e8;object-fit:cover;flex:none}
+.thumb{width:112px;height:112px;border:3px solid var(--inchiostro);border-radius:50%;background:#e3e5e8;object-fit:cover;flex:none}
 #carrello .righe{list-style:none;margin:0;padding:0}
 #carrello .righe li{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"rn rn rn" "step imp togli";gap:.5rem 1rem;align-items:center;padding:.8rem 0;border-top:2px solid var(--inchiostro)}
 #carrello .righe li:last-child{border-bottom:2px solid var(--inchiostro)}
@@ -45,6 +38,31 @@ ul.eventi>li.capo:target{background:#fff3c4;box-shadow:0 0 0 .6rem #fff3c4}
 h3.dati{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:1.3rem;margin:2.8rem 0 .3rem}
 .sez{margin-top:4.5rem;padding-top:2.2rem;border-top:6px solid var(--inchiostro);scroll-margin-top:1rem}
 .sez-titolo{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.1;margin:0 0 1.2rem}
+/* ---- Card dei capi (4 per riga, righe incomplete centrate) ---- */
+#capi{width:min(1120px,calc(100vw - 3rem));position:relative;left:50%;transform:translateX(-50%)}
+.cards{--n:4;--gap:1.1rem;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gap);margin:1.5rem 0 0}
+.capo>div{flex:0 0 auto}
+.capo{flex-wrap:nowrap;gap:.35rem;box-sizing:border-box;width:calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--bianco);border:3px solid var(--inchiostro);padding:1.2rem 1rem 1.1rem;scroll-margin-top:5rem}
+.capo:target{background:#fff3c4}
+.capo .thumb{margin-bottom:.55rem}
+.thumb.vuota{background:#e3e5e8 url(logo-pipistrello.svg) center/58% auto no-repeat}
+.capo .nome{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:1.05rem;line-height:1.2}
+.capo .desc{font-size:.92rem;line-height:1.35;color:var(--grigio)}
+.capo .fondo{margin-top:auto;width:100%;padding-top:1rem}
+.capo .prezzo{display:block;font-size:1.7rem;text-align:center;margin-bottom:.9rem}
+.campi{display:grid;gap:.6rem;text-align:left;border-top:2px solid var(--inchiostro);padding-top:.9rem}
+.riga{display:grid;grid-template-columns:4.7rem 1fr;align-items:center;gap:.5rem;font-size:1rem;margin:0}
+.riga select{width:100%;min-width:0}
+.riga{min-height:2.6rem}.riga .val{font-weight:600}
+.qta{display:grid;grid-template-columns:2.4rem 1fr 2.4rem;gap:.3rem;align-items:center}
+.qta input[type=number]{width:100%;min-width:0;text-align:center;-moz-appearance:textfield;appearance:textfield}
+@media (max-width:1000px){.cards{--n:3}}
+@media (max-width:720px){.cards{--n:2}}
+@media (max-width:820px){#capi{width:auto;left:0;transform:none}}
+@media (max-width:460px){.cards{--n:1}}
+main .wrap>p{max-width:62ch}
+#riepilogo,#errpag{margin-left:auto;margin-right:auto}
+#carrello,.campo,h3.dati,#esito{max-width:760px}
 </style></head><body>
 <header class="top"><div class="wrap"><a class="logo" href="index.html">Cantiere Nottambuli</a><nav aria-label="Menu principale"><a href="chi-siamo.html">Chi siamo</a><a href="storia.html">La nostra storia</a><a href="2027.html">2027</a><a href="attivita.html">Eventi</a><a href="associarsi.html">Associarsi</a><a href="catalogo.html" aria-current="page">Catalogo</a><a href="contatti.html">Contatti</a></nav></div></header>
 <div class="nastro" aria-hidden="true"></div>
@@ -78,29 +96,29 @@ const XS5=["XS","S","M","L","XL","XXL","3XL","4XL","5XL"],XS3=XS5.slice(0,7),S3=
 const GN=["Giallo","Nero"];
 const CAPI=[
  {g:"Abbigliamento"},
- {id:"felpa-ricamata",nome:"Felpa ricamata con cappuccio",desc:"Nera · disponibile anche per bambini (da 1-2 a 12-14 anni)",taglie:XS5},
- {id:"felpa-college",nome:"Felpa college ricamata",desc:"Nera e gialla",taglie:XS3},
- {id:"felpa-girocollo",nome:"Felpa girocollo",desc:"Giallo o nero",taglie:XS3,colori:GN},
- {id:"felpa-cappuccio",nome:"Felpa con cappuccio",desc:"Giallo o nero",taglie:XS3,colori:GN},
- {id:"giubbotto",nome:"Giubbotto",desc:"Giallo",taglie:S3},
- {id:"pantaloni-tuta",nome:"Pantaloni tuta",desc:"Nero",taglie:SXXL},
+ {id:"felpa-ricamata",nome:"Felpa ricamata con cappuccio",colore:"Nera",desc:"Disponibile anche per bambini (da 1-2 a 12-14 anni)",taglie:XS5},
+ {id:"felpa-college",nome:"Felpa college ricamata",colore:"Nera e gialla",desc:"",taglie:XS3},
+ {id:"felpa-girocollo",nome:"Felpa girocollo",desc:"",taglie:XS3,colori:GN},
+ {id:"felpa-cappuccio",nome:"Felpa con cappuccio",desc:"",taglie:XS3,colori:GN},
+ {id:"giubbotto",nome:"Giubbotto",colore:"Giallo",desc:"",taglie:S3},
+ {id:"pantaloni-tuta",nome:"Pantaloni tuta",colore:"Nero",desc:"",taglie:SXXL},
  {g:"Abbigliamento bambini"},
- {id:"giubbotto-bimbo",nome:"Giubbotto bambino",desc:"Nero",taglie:["6/8","9/11"]},
- {id:"felpa-bimbo",nome:"Felpa bambino",desc:"Nera",taglie:["3/5","6/8","9/11","11/14"]},
- {id:"pantalone-bimbo",nome:"Pantalone tuta bambino",desc:"Nero",taglie:["1-2 anni","3-4 anni","5-6 anni","7-8 anni","9-10 anni","11-12 anni","13-14 anni"]},
- {id:"papalina-bimbo",nome:"Papalina bambino",desc:"Nera",taglie:U},
- {id:"felpa-mini",nome:"Felpa mini",desc:"Nera",taglie:["12 mesi","18 mesi","2 anni"]},
+ {id:"giubbotto-bimbo",nome:"Giubbotto bambino",colore:"Nero",desc:"",taglie:["6/8","9/11"]},
+ {id:"felpa-bimbo",nome:"Felpa bambino",colore:"Nera",desc:"",taglie:["3/5","6/8","9/11","11/14"]},
+ {id:"pantalone-bimbo",nome:"Pantalone tuta bambino",colore:"Nero",desc:"",taglie:["1-2 anni","3-4 anni","5-6 anni","7-8 anni","9-10 anni","11-12 anni","13-14 anni"]},
+ {id:"papalina-bimbo",nome:"Papalina bambino",colore:"Nera",desc:"",taglie:U},
+ {id:"felpa-mini",nome:"Felpa mini",colore:"Nera",desc:"",taglie:["12 mesi","18 mesi","2 anni"]},
  {g:"Accessori"},
- {id:"sciarpa-righe",nome:"Sciarpa a righe",desc:"Giallo nera",taglie:U},
- {id:"sciarpa-nottolo",nome:"Sciarpa Nottolo",desc:"Giallo nera",taglie:U},
- {id:"guanti",nome:"Guanti",desc:"Neri",taglie:U},
- {id:"paracollo",nome:"Paracollo",desc:"Nero",taglie:U},
- {id:"papalina",nome:"Papalina",desc:"Nera",taglie:U},
- {id:"cappello",nome:"Cappello",desc:"Nero",taglie:U},
- {id:"cappello-velluto",nome:"Cappello velluto ricamato",desc:"Nero",taglie:U},
- {id:"marsupio",nome:"Marsupio",desc:"Nero",taglie:U},
- {id:"borsa-tracolla",nome:"Borsa a tracolla",desc:"Nera",taglie:U},
- {id:"sacchetta",nome:"Sacchetta",desc:"Nera",taglie:U},
+ {id:"sciarpa-righe",nome:"Sciarpa a righe",colore:"Giallo nera",desc:"",taglie:U},
+ {id:"sciarpa-nottolo",nome:"Sciarpa Nottolo",colore:"Giallo nera",desc:"",taglie:U},
+ {id:"guanti",nome:"Guanti",colore:"Neri",desc:"",taglie:U},
+ {id:"paracollo",nome:"Paracollo",colore:"Nero",desc:"",taglie:U},
+ {id:"papalina",nome:"Papalina",colore:"Nera",desc:"",taglie:U},
+ {id:"cappello",nome:"Cappello",colore:"Nero",desc:"",taglie:U},
+ {id:"cappello-velluto",nome:"Cappello velluto ricamato",colore:"Nero",desc:"",taglie:U},
+ {id:"marsupio",nome:"Marsupio",colore:"Nero",desc:"",taglie:U},
+ {id:"borsa-tracolla",nome:"Borsa a tracolla",colore:"Nera",desc:"",taglie:U},
+ {id:"sacchetta",nome:"Sacchetta",colore:"Nera",desc:"",taglie:U},
  {g:"Gadget"},
  {id:"foulard",nome:"Foulard",desc:"",taglie:U},
  {id:"borsa-tela",nome:"Borsa di tela",desc:"",taglie:U},
@@ -110,21 +128,23 @@ const ART=CAPI.filter(c=>c.id);
 const PREZZI={"felpa-ricamata":35,"felpa-college":40,"felpa-girocollo":25,"felpa-cappuccio":28,"giubbotto":55,"pantaloni-tuta":23,"giubbotto-bimbo":45,"felpa-bimbo":23,"pantalone-bimbo":15,"papalina-bimbo":10,"felpa-mini":15,"sciarpa-righe":18,"sciarpa-nottolo":15,"guanti":10,"paracollo":10,"papalina":12,"cappello":15,"cappello-velluto":15,"marsupio":10,"borsa-tracolla":10,"sacchetta":10,"foulard":10,"borsa-tela":5,"portachiavi":3};ART.forEach(c=>c.p=PREZZI[c.id]);
 const $=id=>document.getElementById(id),lista=$("capi"),salti=$("salti"),esito=$("esito"),btn=$("invia");
 const EXT=["webp","jpg","png"];
-function foto(el,id){let i=0;el.onerror=()=>{i++;if(i<EXT.length)el.src="foto/catalogo/"+id+"."+EXT[i];else{el.onerror=null;el.removeAttribute("src");el.classList.add("vuota");}};el.src="foto/catalogo/"+id+"."+EXT[0];}
+function foto(el,id){let i=0;el.onerror=()=>{i++;if(i<EXT.length)el.src="foto/catalogo/"+id+"."+EXT[i];else{el.onerror=null;el.src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";el.classList.add("vuota");}};el.src="foto/catalogo/"+id+"."+EXT[0];}
 let ul=null,ns=0;
 CAPI.forEach(c=>{
  if(c.g){const s=document.createElement("section");s.className="sez";s.id="sez-"+ns;
-  s.innerHTML=`<h3 class="sez-titolo">${c.g}</h3>`;ul=document.createElement("ul");ul.className="eventi";s.appendChild(ul);lista.appendChild(s);
+  s.innerHTML=`<h3 class="sez-titolo">${c.g}</h3>`;ul=document.createElement("div");ul.className="cards";s.appendChild(ul);lista.appendChild(s);
   const a=document.createElement("a");a.href="#sez-"+ns;a.textContent=c.g;salti.appendChild(a);ns++;return;}
- const li=document.createElement("li");
+ const li=document.createElement("div");
  li.className="capo";li.id="r-"+c.id;
- li.innerHTML=`<img class="thumb" alt="" width="72" height="72" loading="lazy"><div class="info"><strong>${c.nome}</strong>${c.desc}</div>
- <span class="prezzo">${c.p} €</span>
- <div class="scelte">
- ${c.colori?`<label>Colore <select id="c-${c.id}">${c.colori.map(t=>`<option>${t}</option>`).join("")}</select></label>`:""}
- <label>Taglia <select id="t-${c.id}">${c.taglie.map(t=>`<option>${t}</option>`).join("")}</select></label>
- <div class="qta" role="group" aria-label="Quantità: ${c.nome}"><span class="qt">Quantità</span><button type="button" class="meno" data-id="${c.id}" aria-label="Una in meno">−</button><input type="number" id="q-${c.id}" min="0" max="20" value="0" inputmode="numeric" aria-label="Quantità"><button type="button" class="piu" data-id="${c.id}" aria-label="Una in più">+</button></div>
- </div>`;
+ li.innerHTML=`<img class="thumb" alt="" width="112" height="112" loading="lazy">
+ <strong class="nome">${c.nome}</strong>
+ ${c.desc?`<span class="desc">${c.desc}</span>`:""}
+ <div class="fondo"><span class="prezzo">${c.p} €</span>
+ <div class="campi">
+ ${c.colori?`<label class="riga"><span>Colore</span><select id="c-${c.id}">${c.colori.map(t=>`<option>${t}</option>`).join("")}</select></label>`:c.colore?`<div class="riga"><span>Colore</span><span class="val">${c.colore}</span></div>`:`<div class="riga" aria-hidden="true"></div>`}
+ <label class="riga"><span>Taglia</span><select id="t-${c.id}">${c.taglie.map(t=>`<option>${t}</option>`).join("")}</select></label>
+ <div class="riga" role="group" aria-label="Quantità: ${c.nome}"><span>Quantità</span><div class="qta"><button type="button" class="meno" data-id="${c.id}" aria-label="Una in meno">−</button><input type="number" id="q-${c.id}" min="0" max="20" value="0" inputmode="numeric" aria-label="Quantità"><button type="button" class="piu" data-id="${c.id}" aria-label="Una in più">+</button></div></div>
+ </div></div>`;
  ul.appendChild(li);foto(li.querySelector(".thumb"),c.id);});
 function msg(t,ok){esito.hidden=false;esito.className="esito "+(ok?"ok":"ko");esito.textContent=t;esito.scrollIntoView({block:"center"});}
 $("ordine-form").addEventListener("submit",async e=>{
