@@ -8,7 +8,15 @@
 .prezzo{font-family:"Archivo Black","Arial Black",sans-serif;font-size:1.3rem;text-align:right;white-space:nowrap;user-select:none}
 ul.eventi>li.capo{display:grid;grid-template-columns:auto 1fr auto;gap:.6rem 1rem;align-items:center}
 .capo>div{flex:none}.capo .scelte{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.4rem}
-.capo input[type=number]{width:4.5rem}
+.qta{display:inline-flex;align-items:center;gap:.4rem;font-size:1rem}
+.qta .qt{margin-right:.2rem}
+.meno,.piu{width:2.4rem;height:2.4rem;font:inherit;font-size:1.3rem;line-height:1;background:var(--bianco);border:2px solid var(--inchiostro);cursor:pointer;padding:0}
+.meno:hover,.piu:hover{background:var(--giallo)}
+.qta input[type=number]{width:3rem;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.qta input::-webkit-outer-spin-button,.qta input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+ul.eventi>li.capo{scroll-margin-top:5rem}
+ul.eventi>li.capo:target{background:#fff3c4;box-shadow:0 0 0 .6rem #fff3c4}
+#ordine-titolo{margin-top:5rem;padding-top:2.2rem;border-top:6px solid var(--inchiostro);font-size:clamp(1.6rem,6vw,2.2rem);scroll-margin-top:1rem}
 .libro{text-align:center;margin:1rem 0 .5rem}
 .comandi{display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-top:1rem}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:.5rem 0}
@@ -24,14 +32,17 @@ ul.eventi>li.capo{display:grid;grid-template-columns:auto 1fr auto;gap:.6rem 1re
 .salti a:hover{background:var(--giallo)}
 .thumb{width:72px;height:72px;border:3px solid var(--inchiostro);border-radius:50%;background:#e3e5e8;object-fit:cover;flex:none}
 #carrello .righe{list-style:none;margin:0;padding:0}
-#carrello .righe li{display:grid;grid-template-columns:1fr auto auto;gap:.3rem 1rem;align-items:center;padding:.7rem 0;border-top:2px solid var(--inchiostro)}
+#carrello .righe li{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"rn rn rn" "step imp togli";gap:.5rem 1rem;align-items:center;padding:.8rem 0;border-top:2px solid var(--inchiostro)}
 #carrello .righe li:last-child{border-bottom:2px solid var(--inchiostro)}
 #carrello small{color:var(--grigio)}
-#carrello .imp{font-family:"Archivo Black","Arial Black",sans-serif;white-space:nowrap}
+#carrello .rn{grid-area:rn}#carrello .step{grid-area:step}#carrello .togli{grid-area:togli}
+#carrello .imp{grid-area:imp;justify-self:end;font-family:"Archivo Black","Arial Black",sans-serif;white-space:nowrap}
+#carrello .step{display:inline-flex;align-items:center;gap:.5rem}#carrello .step .n{min-width:1.8rem;text-align:center;font-weight:600}
+#carrello a.nomecapo{font-weight:600}
 #carrello .togli{font:inherit;font-size:.95rem;background:var(--bianco);border:2px solid var(--inchiostro);padding:.25rem .7rem;cursor:pointer}
 #carrello .togli:hover{background:var(--giallo)}
 #carrello .totale{font-size:1.3rem;text-align:right;margin:.8rem 0 0}
-h3.dati{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:1.3rem;margin:2rem 0 .3rem}
+h3.dati{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:1.3rem;margin:2.8rem 0 .3rem}
 .sez{margin-top:4.5rem;padding-top:2.2rem;border-top:6px solid var(--inchiostro);scroll-margin-top:1rem}
 .sez-titolo{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.1;margin:0 0 1.2rem}
 </style></head><body>
@@ -98,7 +109,7 @@ const CAPI=[
 const ART=CAPI.filter(c=>c.id);
 const PREZZI={"felpa-ricamata":35,"felpa-college":40,"felpa-girocollo":25,"felpa-cappuccio":28,"giubbotto":55,"pantaloni-tuta":23,"giubbotto-bimbo":45,"felpa-bimbo":23,"pantalone-bimbo":15,"papalina-bimbo":10,"felpa-mini":15,"sciarpa-righe":18,"sciarpa-nottolo":15,"guanti":10,"paracollo":10,"papalina":12,"cappello":15,"cappello-velluto":15,"marsupio":10,"borsa-tracolla":10,"sacchetta":10,"foulard":10,"borsa-tela":5,"portachiavi":3};ART.forEach(c=>c.p=PREZZI[c.id]);
 const $=id=>document.getElementById(id),lista=$("capi"),salti=$("salti"),esito=$("esito"),btn=$("invia");
-const EXT=["jpg","webp","png"];
+const EXT=["webp","jpg","png"];
 function foto(el,id){let i=0;el.onerror=()=>{i++;if(i<EXT.length)el.src="foto/catalogo/"+id+"."+EXT[i];else{el.onerror=null;el.removeAttribute("src");el.classList.add("vuota");}};el.src="foto/catalogo/"+id+"."+EXT[0];}
 let ul=null,ns=0;
 CAPI.forEach(c=>{
@@ -106,13 +117,13 @@ CAPI.forEach(c=>{
   s.innerHTML=`<h3 class="sez-titolo">${c.g}</h3>`;ul=document.createElement("ul");ul.className="eventi";s.appendChild(ul);lista.appendChild(s);
   const a=document.createElement("a");a.href="#sez-"+ns;a.textContent=c.g;salti.appendChild(a);ns++;return;}
  const li=document.createElement("li");
- li.className="capo";
+ li.className="capo";li.id="r-"+c.id;
  li.innerHTML=`<img class="thumb" alt="" width="72" height="72" loading="lazy"><div class="info"><strong>${c.nome}</strong>${c.desc}</div>
  <span class="prezzo">${c.p} €</span>
  <div class="scelte">
  ${c.colori?`<label>Colore <select id="c-${c.id}">${c.colori.map(t=>`<option>${t}</option>`).join("")}</select></label>`:""}
  <label>Taglia <select id="t-${c.id}">${c.taglie.map(t=>`<option>${t}</option>`).join("")}</select></label>
- <label>Quantità <input type="number" id="q-${c.id}" min="0" max="20" value="0"></label>
+ <div class="qta" role="group" aria-label="Quantità: ${c.nome}"><span class="qt">Quantità</span><button type="button" class="meno" data-id="${c.id}" aria-label="Una in meno">−</button><input type="number" id="q-${c.id}" min="0" max="20" value="0" inputmode="numeric" aria-label="Quantità"><button type="button" class="piu" data-id="${c.id}" aria-label="Una in più">+</button></div>
  </div>`;
  ul.appendChild(li);foto(li.querySelector(".thumb"),c.id);});
 function msg(t,ok){esito.hidden=false;esito.className="esito "+(ok?"ok":"ko");esito.textContent=t;esito.scrollIntoView({block:"center"});}
@@ -147,11 +158,15 @@ const PAG=[[],["felpa-ricamata","felpa-college"],["felpa-girocollo","felpa-cappu
 const N=10;let pg=1;
 const img=$("pag"),volta=$("volta"),num=$("num"),chips=$("aggiungi"),riep=$("riepilogo");
 const carrello=$("carrello");
+function setQ(id,v){$("q-"+id).value=Math.max(0,Math.min(20,Math.round(+v||0)));aggiorna();}
 function righe(){return ART.filter(c=>+$("q-"+c.id).value>0).map(c=>{const q=+$("q-"+c.id).value,t=$("t-"+c.id).value,col=c.colori?$("c-"+c.id).value:"";return{c,q,t,col,sub:q*c.p};});}
 function aggiorna(){const r=righe(),n=r.reduce((s,x)=>s+x.q,0),tot=r.reduce((s,x)=>s+x.sub,0);
  riep.innerHTML=n?`Nel tuo ordine: <strong>${n}</strong> ${n===1?"capo":"capi"} · <strong>${tot} €</strong> · <a href="#ordine-titolo">vedi il riepilogo ↓</a>`:"";
- carrello.innerHTML=r.length?`<ul class="righe">${r.map(x=>`<li><span>${x.q} × <strong>${x.c.nome}</strong> <small>(${x.col?x.col+", ":""}${x.t==="Unica"?"taglia unica":"taglia "+x.t})</small></span><span class="imp">${x.sub} €</span><button type="button" class="togli" data-id="${x.c.id}" aria-label="Rimuovi ${x.c.nome}">Rimuovi</button></li>`).join("")}</ul><p class="totale">Totale: <strong>${tot} €</strong></p>`:`<p class="nota">Non hai ancora scelto nessun capo.</p>`;}
-carrello.addEventListener("click",e=>{const b=e.target.closest(".togli");if(b){$("q-"+b.dataset.id).value=0;aggiorna();}});
+ carrello.innerHTML=r.length?`<ul class="righe">${r.map(x=>`<li><div class="rn"><a class="nomecapo" href="#r-${x.c.id}">${x.c.nome}</a> <small>(${x.col?x.col+", ":""}${x.t==="Unica"?"taglia unica":"taglia "+x.t})</small></div><div class="step"><button type="button" class="meno" data-id="${x.c.id}" aria-label="Una in meno: ${x.c.nome}">−</button><span class="n" aria-label="Quantità">${x.q}</span><button type="button" class="piu" data-id="${x.c.id}" aria-label="Una in più: ${x.c.nome}">+</button></div><span class="imp">${x.sub} €</span><button type="button" class="togli" data-id="${x.c.id}" aria-label="Elimina dall’ordine: ${x.c.nome}">Elimina</button></li>`).join("")}</ul><p class="totale">Totale: <strong>${tot} €</strong></p>`:`<p class="nota">Non hai ancora scelto nessun capo.</p>`;}
+carrello.addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;const id=b.dataset.id,cls=b.classList[0],q=+$("q-"+id).value||0;
+ if(cls==="togli")setQ(id,0);else setQ(id,q+(cls==="piu"?1:-1));
+ const n=carrello.querySelector("."+cls+'[data-id="'+id+'"]');if(n)n.focus();});
+lista.addEventListener("click",e=>{const b=e.target.closest(".meno,.piu");if(b)setQ(b.dataset.id,(+$("q-"+b.dataset.id).value||0)+(b.classList.contains("piu")?1:-1));});
 const rid=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;let busy=false;
 const src=n=>"foto/libretto/pagina-"+String(n).padStart(2,"0")+".jpg";
 function giro(da,a){busy=true;const avanti=a>da;
@@ -169,13 +184,13 @@ function vai(n,anim){const prima=pg;pg=Math.min(N,Math.max(1,n));
  chips.innerHTML="";
  (PAG[pg-1]||[]).forEach(id=>{const c=ART.find(x=>x.id===id);if(!c)return;
   const b=document.createElement("button");b.type="button";b.textContent="＋ "+c.nome;
-  b.onclick=()=>{const q=$("q-"+id);q.value=Math.min(20,(+q.value||0)+1);aggiorna();};
+  b.onclick=()=>setQ(id,(+$("q-"+id).value||0)+1);
   chips.appendChild(b);});}
 img.onerror=()=>{const e=$("errpag");e.hidden=false;e.textContent="Pagina non trovata: controlla che il file "+img.getAttribute("src")+" sia nel repository.";};
 img.onload=()=>{$("errpag").hidden=true;};
 $("prec").onclick=()=>vai(pg-1,true);$("succ").onclick=()=>vai(pg+1,true);
 let x0=null;img.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
 img.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)vai(pg+(d<0?1:-1),true);x0=null;});
-document.querySelectorAll("#capi input,#capi select").forEach(i=>{i.addEventListener("input",aggiorna);i.addEventListener("change",aggiorna);});
+document.querySelectorAll("#capi input,#capi select").forEach(i=>{i.addEventListener("input",aggiorna);i.addEventListener("change",()=>{if(i.type==="number")i.value=Math.max(0,Math.min(20,Math.round(+i.value||0)));aggiorna();});});
 aggiorna();vai(1);
 </script></body></html>
