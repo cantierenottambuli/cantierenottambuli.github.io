@@ -4,11 +4,33 @@
 <meta name="description" content="Il catalogo degli indumenti del Cantiere Nottambuli. Scegli taglia e quantità e invia la richiesta.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="stylesheet" href="style.css"><style>
+.gruppo{font-family:"Archivo Black","Arial Black",sans-serif;font-size:1.3rem;padding:1.6rem 0 .3rem;border-top:none!important}
+ul.eventi>li.gruppo+li{border-top:2px solid var(--inchiostro)}
+.thumb{width:84px;height:84px;border:3px solid var(--inchiostro);border-radius:50%;background:var(--bianco);object-fit:cover;flex:none}
+.prezzo{font-family:"Archivo Black","Arial Black",sans-serif;font-size:1.3rem;min-width:3.6rem;text-align:right;user-select:none}
+.capo .info{flex:1 1 150px}.capo input[type=number]{width:4.5rem}
+.libro{text-align:center;margin:1rem 0 .5rem}
+.libro img{width:100%;max-width:520px;height:auto;border:3px solid var(--inchiostro);background:var(--bianco);touch-action:pan-y}
+.comandi{display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-top:1rem}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:.5rem 0}
+.chips button{font:inherit;font-size:1rem;background:var(--bianco);border:3px solid var(--inchiostro);padding:.5rem .9rem;cursor:pointer}
+.chips button:hover{background:var(--giallo)}
+#riepilogo{text-align:center;min-height:1.6em}
+</style></head><body>
 <header class="top"><div class="wrap"><a class="logo" href="index.html">Cantiere Nottambuli</a><nav aria-label="Menu principale"><a href="chi-siamo.html">Chi siamo</a><a href="storia.html">La nostra storia</a><a href="2027.html">2027</a><a href="attivita.html">Eventi</a><a href="associarsi.html">Associarsi</a><a href="catalogo.html" aria-current="page">Catalogo</a><a href="contatti.html">Contatti</a></nav></div></header>
 <div class="nastro" aria-hidden="true"></div>
 <main><div class="wrap"><h1>Catalogo</h1>
-<p>Scegli gli indumenti che vuoi, indica taglia e quantità e invia la richiesta. Il pagamento è a offerta libera.</p>
+<p>Scegli gli indumenti che vuoi, indica taglia e quantità e invia la richiesta.</p>
+
+<h2>Sfoglia il libretto</h2>
+<p>Dai un’occhiata a tutto quello che c’è. Quando trovi qualcosa che ti piace, tocca il pulsante <strong>＋</strong> sotto la pagina: lo aggiungiamo al tuo ordine.</p>
+<div class="libro"><img id="pag" alt="Pagina del catalogo" width="1012" height="1432">
+<div class="comandi"><button class="btn" type="button" id="prec" aria-label="Pagina precedente">←</button><span id="num" aria-live="polite"></span><button class="btn" type="button" id="succ" aria-label="Pagina successiva">→</button></div></div>
+<div class="chips" id="aggiungi"></div>
+<p id="riepilogo" role="status"></p>
+<h2 id="ordine-titolo">Il tuo ordine</h2>
+<p>Controlla taglie e quantità, poi inserisci i tuoi dati e invia la richiesta.</p>
 <form id="ordine-form">
 <ul class="eventi" id="capi"></ul>
 <label class="campo">Nome e cognome <input type="text" name="nome" required autocomplete="name"></label>
@@ -19,27 +41,63 @@
 <p id="esito" role="status" class="esito" hidden></p></form></div></main>
 <footer><div class="wrap">© 2026 Cantiere Nottambuli · [Codice fiscale / dati associazione]</div></footer><script>
 const MAIL="cantierenottambuli1@gmail.com";
+const XS5=["XS","S","M","L","XL","XXL","3XL","4XL","5XL"],XS3=XS5.slice(0,7),S3=["S","M","L","XL","XXL","3XL"],SXXL=["S","M","L","XL","XXL"],U=["Unica"];
+const GN=["Giallo","Nero"];
 const CAPI=[
- {id:"tshirt",nome:"T-shirt",desc:"Cotone, logo Cantiere Nottambuli",taglie:["S","M","L","XL"]},
- {id:"felpa",nome:"Felpa",desc:"Con cappuccio",taglie:["S","M","L","XL"]},
- {id:"cappellino",nome:"Cappellino",desc:"Taglia unica",taglie:["Unica"]},
- {id:"borsa",nome:"Borsa in tela",desc:"Taglia unica",taglie:["Unica"]}
+ {g:"Abbigliamento"},
+ {id:"felpa-ricamata",nome:"Felpa ricamata con cappuccio",desc:"Novità 2026",taglie:XS5},
+ {id:"felpa-girocollo",nome:"Felpa girocollo",desc:"Giallo o nero",taglie:XS3,colori:GN},
+ {id:"felpa-cappuccio",nome:"Felpa con cappuccio",desc:"Giallo o nero",taglie:XS3,colori:GN},
+ {id:"giubbotto",nome:"Giubbotto",desc:"Giallo",taglie:S3},
+ {id:"pantaloni-tuta",nome:"Pantaloni tuta",desc:"Nero",taglie:SXXL},
+ {g:"Abbigliamento bambini"},
+ {id:"giubbotto-bimbo",nome:"Giubbotto bambino",desc:"Nero",taglie:["6/8","9/11"]},
+ {id:"felpa-bimbo",nome:"Felpa bambino",desc:"Nera",taglie:["3/5","6/8","9/11","11/14"]},
+ {id:"pantalone-bimbo",nome:"Pantalone tuta bambino",desc:"Nero",taglie:["1-2 anni","3-4 anni","5-6 anni","7-8 anni","9-10 anni","11-12 anni","13-14 anni"]},
+ {id:"papalina-bimbo",nome:"Papalina bambino",desc:"Nera",taglie:U},
+ {id:"felpa-mini",nome:"Felpa mini",desc:"Nera",taglie:["12 mesi","18 mesi","2 anni"]},
+ {g:"Accessori"},
+ {id:"sciarpa-righe",nome:"Sciarpa a righe",desc:"Giallo nera",taglie:U},
+ {id:"sciarpa-nottolo",nome:"Sciarpa Nottolo",desc:"Giallo nera",taglie:U},
+ {id:"guanti",nome:"Guanti",desc:"Neri",taglie:U},
+ {id:"paracollo",nome:"Paracollo",desc:"Nero",taglie:U},
+ {id:"papalina",nome:"Papalina",desc:"Nera",taglie:U},
+ {id:"cappello",nome:"Cappello",desc:"Nero",taglie:U},
+ {id:"cappello-velluto",nome:"Cappello velluto ricamato",desc:"Nero",taglie:U},
+ {id:"marsupio",nome:"Marsupio",desc:"Nero",taglie:U},
+ {id:"borsa-tracolla",nome:"Borsa a tracolla",desc:"Nera",taglie:U},
+ {id:"sacchetta",nome:"Sacchetta",desc:"Nera",taglie:U},
+ {g:"Gadget"},
+ {id:"foulard",nome:"Foulard",desc:"",taglie:U},
+ {id:"borsa-tela",nome:"Borsa di tela",desc:"",taglie:U},
+ {id:"portachiavi",nome:"Portachiavi",desc:"",taglie:U}
 ];
+const ART=CAPI.filter(c=>c.id);
+const PREZZI={"felpa-ricamata":35,"felpa-girocollo":25,"felpa-cappuccio":28,"giubbotto":55,"pantaloni-tuta":23,"giubbotto-bimbo":45,"felpa-bimbo":23,"pantalone-bimbo":15,"papalina-bimbo":10,"felpa-mini":15,"sciarpa-righe":18,"sciarpa-nottolo":15,"guanti":10,"paracollo":10,"papalina":12,"cappello":15,"cappello-velluto":15,"marsupio":10,"borsa-tracolla":10,"sacchetta":10,"foulard":10,"borsa-tela":5,"portachiavi":3};ART.forEach(c=>c.p=PREZZI[c.id]);
 const $=id=>document.getElementById(id),lista=$("capi"),esito=$("esito"),btn=$("invia");
-CAPI.forEach(c=>{const li=document.createElement("li");li.className="capo";
- li.innerHTML=`<div><strong>${c.nome}</strong>${c.desc}</div>
+CAPI.forEach(c=>{const li=document.createElement("li");
+ if(c.g){li.className="gruppo";li.textContent=c.g;lista.appendChild(li);return;}
+ li.className="capo";
+ li.innerHTML=`<img class="thumb" src="foto/catalogo/${c.id}.webp" alt="${c.nome}" width="84" height="84" loading="lazy">
+ <div class="info"><strong>${c.nome}</strong>${c.desc}</div>
+ ${c.colori?`<label>Colore <select id="c-${c.id}">${c.colori.map(t=>`<option>${t}</option>`).join("")}</select></label>`:""}
  <label>Taglia <select id="t-${c.id}">${c.taglie.map(t=>`<option>${t}</option>`).join("")}</select></label>
- <label>Quantità <input type="number" id="q-${c.id}" min="0" max="20" value="0"></label>`;lista.appendChild(li);});
+ <label>Quantità <input type="number" id="q-${c.id}" min="0" max="20" value="0"></label>
+ <span class="prezzo">${c.p} €</span>`;
+ lista.appendChild(li);});
 function msg(t,ok){esito.hidden=false;esito.className="esito "+(ok?"ok":"ko");esito.textContent=t;esito.scrollIntoView({block:"center"});}
 $("ordine-form").addEventListener("submit",async e=>{
  e.preventDefault();
- const righe=CAPI.filter(c=>+$("q-"+c.id).value>0).map(c=>`${$("q-"+c.id).value} x ${c.nome} (taglia ${$("t-"+c.id).value})`);
- if(!righe.length){msg("Scegli almeno un capo: metti una quantità maggiore di 0.",false);return;}
+ const sel=ART.filter(c=>+$("q-"+c.id).value>0);
+ if(!sel.length){msg("Scegli almeno un capo: metti una quantità maggiore di 0.",false);return;}
+ let tot=0;
+ const righe=sel.map(c=>{const q=+$("q-"+c.id).value,o=c.p;tot+=q*o;
+  const col=c.colori?$("c-"+c.id).value+", ":"";
+  return `${q} x ${c.nome} (${col}taglia ${$("t-"+c.id).value}) - ${o} € cad.`;});
  const f=new FormData(e.target);
- f.set("ordine",righe.join(" | "));
+ f.set("ordine",righe.join(" | ")+" | TOTALE: "+tot+" €");
  f.set("_subject","Nuova richiesta dal catalogo");
  f.set("_template","table");
- f.set("_autoresponse","Ciao! Abbiamo ricevuto la tua richiesta dal catalogo di Cantiere Nottambuli. Ti contatteremo presto per accordarci sul ritiro. Il pagamento è a offerta libera. Grazie!");
  btn.disabled=true;btn.textContent="Invio in corso...";
  try{
   const r=await fetch("https://formsubmit.co/ajax/"+MAIL,{method:"POST",headers:{Accept:"application/json"},body:f});
@@ -53,4 +111,25 @@ $("ordine-form").addEventListener("submit",async e=>{
  }
  btn.disabled=false;btn.textContent="Invia la richiesta";
 });
+
+/* ---- Libretto sfogliabile ---- */
+const PAG=[[],["felpa-ricamata"],["felpa-girocollo","felpa-cappuccio"],["giubbotto","pantaloni-tuta"],["giubbotto-bimbo","felpa-bimbo","pantalone-bimbo"],["papalina-bimbo","felpa-mini"],["sciarpa-righe","sciarpa-nottolo","guanti","paracollo"],["papalina","cappello","cappello-velluto"],["marsupio","borsa-tracolla","sacchetta"],["foulard","borsa-tela","portachiavi"]];
+const N=10;let pg=1;
+const img=$("pag"),num=$("num"),chips=$("aggiungi"),riep=$("riepilogo");
+function conta(){return ART.reduce((s,c)=>s+(+$("q-"+c.id).value||0),0);}
+function aggiorna(){const n=conta();riep.innerHTML=n?`Nel tuo ordine: <strong>${n}</strong> ${n===1?"capo":"capi"} · <a href="#ordine-titolo">vai all’ordine ↓</a>`:"";}
+function vai(n){pg=Math.min(N,Math.max(1,n));
+ img.src="foto/libretto/pagina-"+String(pg).padStart(2,"0")+".jpg";
+ num.textContent=pg+" / "+N;img.alt="Pagina "+pg+" di "+N+" del catalogo";
+ if(pg<N)new Image().src="foto/libretto/pagina-"+String(pg+1).padStart(2,"0")+".jpg";
+ chips.innerHTML="";
+ (PAG[pg-1]||[]).forEach(id=>{const c=ART.find(x=>x.id===id);if(!c)return;
+  const b=document.createElement("button");b.type="button";b.textContent="＋ "+c.nome;
+  b.onclick=()=>{const q=$("q-"+id);q.value=Math.min(20,(+q.value||0)+1);aggiorna();};
+  chips.appendChild(b);});}
+$("prec").onclick=()=>vai(pg-1);$("succ").onclick=()=>vai(pg+1);
+let x0=null;img.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
+img.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)vai(pg+(d<0?1:-1));x0=null;});
+document.querySelectorAll("#capi input[id^=q-]").forEach(i=>i.addEventListener("input",aggiorna));
+vai(1);
 </script></body></html>
