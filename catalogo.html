@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"><style>
 .prezzo{font-family:"Archivo Black","Arial Black",sans-serif;font-size:1.3rem;text-align:right;white-space:nowrap;user-select:none}
-ul.eventi>li.capo{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;align-items:start}
+ul.eventi>li.capo{display:grid;grid-template-columns:auto 1fr auto;gap:.6rem 1rem;align-items:center}
 .capo>div{flex:none}.capo .scelte{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.4rem}
 .capo input[type=number]{width:4.5rem}
 .libro{text-align:center;margin:1rem 0 .5rem}
@@ -20,10 +20,20 @@ ul.eventi>li.capo{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;ali
 .carta img[hidden]{display:none}
 .carta .volta{position:absolute;top:0;left:0;transform-origin:left center;backface-visibility:hidden;pointer-events:none;box-shadow:8px 0 22px rgba(0,0,0,.35)}
 .salti{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0}
-.salti a{border:3px solid var(--inchiostro);background:var(--bianco);padding:.4rem .9rem;text-decoration:none;font-size:1rem}
+.salti a{border:3px solid var(--inchiostro);background:var(--bianco);color:var(--inchiostro);padding:.4rem .9rem;text-decoration:none;font-size:1rem}
 .salti a:hover{background:var(--giallo)}
+.thumb{width:72px;height:72px;border:3px solid var(--inchiostro);border-radius:50%;background:#e3e5e8;object-fit:cover;flex:none}
+#carrello .righe{list-style:none;margin:0;padding:0}
+#carrello .righe li{display:grid;grid-template-columns:1fr auto auto;gap:.3rem 1rem;align-items:center;padding:.7rem 0;border-top:2px solid var(--inchiostro)}
+#carrello .righe li:last-child{border-bottom:2px solid var(--inchiostro)}
+#carrello small{color:var(--grigio)}
+#carrello .imp{font-family:"Archivo Black","Arial Black",sans-serif;white-space:nowrap}
+#carrello .togli{font:inherit;font-size:.95rem;background:var(--bianco);border:2px solid var(--inchiostro);padding:.25rem .7rem;cursor:pointer}
+#carrello .togli:hover{background:var(--giallo)}
+#carrello .totale{font-size:1.3rem;text-align:right;margin:.8rem 0 0}
+h3.dati{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:1.3rem;margin:2rem 0 .3rem}
 .sez{margin-top:4.5rem;padding-top:2.2rem;border-top:6px solid var(--inchiostro);scroll-margin-top:1rem}
-.sez-titolo{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:clamp(1.4rem,5vw,1.9rem);line-height:1.1;background:var(--giallo);border:3px solid var(--inchiostro);border-radius:999px;padding:.6rem 1.4rem;margin:0 0 1.2rem;text-align:center}
+.sez-titolo{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.1;margin:0 0 1.2rem}
 </style></head><body>
 <header class="top"><div class="wrap"><a class="logo" href="index.html">Cantiere Nottambuli</a><nav aria-label="Menu principale"><a href="chi-siamo.html">Chi siamo</a><a href="storia.html">La nostra storia</a><a href="2027.html">2027</a><a href="attivita.html">Eventi</a><a href="associarsi.html">Associarsi</a><a href="catalogo.html" aria-current="page">Catalogo</a><a href="contatti.html">Contatti</a></nav></div></header>
 <div class="nastro" aria-hidden="true"></div>
@@ -37,11 +47,14 @@ ul.eventi>li.capo{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;ali
 <div class="chips" id="aggiungi"></div>
 <p id="errpag" class="nota" hidden></p>
 <p id="riepilogo" role="status"></p>
-<h2 id="ordine-titolo">Il tuo ordine</h2>
-<p>Controlla taglie e quantità, poi inserisci i tuoi dati e invia la richiesta.</p>
-<nav class="salti" id="salti" aria-label="Sezioni del catalogo"></nav>
+<h2>Scegli i tuoi capi</h2>
+<p>Per ogni capo scegli taglia (e colore, dove c’è) e imposta la quantità. Vai subito a una sezione:</p>
+<div class="salti" id="salti" role="group" aria-label="Vai alla sezione"></div>
 <form id="ordine-form">
 <div id="capi"></div>
+<h2 id="ordine-titolo">Il tuo ordine</h2>
+<div id="carrello" aria-live="polite"></div>
+<h3 class="dati">I tuoi dati</h3>
 <label class="campo">Nome e cognome <input type="text" name="nome" required autocomplete="name"></label>
 <label class="campo">La tua email <input type="email" name="email" required autocomplete="email"></label>
 <label class="campo">Numero di telefono <input type="tel" name="numero" required autocomplete="tel"></label>
@@ -54,7 +67,8 @@ const XS5=["XS","S","M","L","XL","XXL","3XL","4XL","5XL"],XS3=XS5.slice(0,7),S3=
 const GN=["Giallo","Nero"];
 const CAPI=[
  {g:"Abbigliamento"},
- {id:"felpa-ricamata",nome:"Felpa ricamata con cappuccio",desc:"Novità 2026",taglie:XS5},
+ {id:"felpa-ricamata",nome:"Felpa ricamata con cappuccio",desc:"Nera · disponibile anche per bambini (da 1-2 a 12-14 anni)",taglie:XS5},
+ {id:"felpa-college",nome:"Felpa college ricamata",desc:"Nera e gialla",taglie:XS3},
  {id:"felpa-girocollo",nome:"Felpa girocollo",desc:"Giallo o nero",taglie:XS3,colori:GN},
  {id:"felpa-cappuccio",nome:"Felpa con cappuccio",desc:"Giallo o nero",taglie:XS3,colori:GN},
  {id:"giubbotto",nome:"Giubbotto",desc:"Giallo",taglie:S3},
@@ -82,8 +96,10 @@ const CAPI=[
  {id:"portachiavi",nome:"Portachiavi",desc:"",taglie:U}
 ];
 const ART=CAPI.filter(c=>c.id);
-const PREZZI={"felpa-ricamata":35,"felpa-girocollo":25,"felpa-cappuccio":28,"giubbotto":55,"pantaloni-tuta":23,"giubbotto-bimbo":45,"felpa-bimbo":23,"pantalone-bimbo":15,"papalina-bimbo":10,"felpa-mini":15,"sciarpa-righe":18,"sciarpa-nottolo":15,"guanti":10,"paracollo":10,"papalina":12,"cappello":15,"cappello-velluto":15,"marsupio":10,"borsa-tracolla":10,"sacchetta":10,"foulard":10,"borsa-tela":5,"portachiavi":3};ART.forEach(c=>c.p=PREZZI[c.id]);
+const PREZZI={"felpa-ricamata":35,"felpa-college":40,"felpa-girocollo":25,"felpa-cappuccio":28,"giubbotto":55,"pantaloni-tuta":23,"giubbotto-bimbo":45,"felpa-bimbo":23,"pantalone-bimbo":15,"papalina-bimbo":10,"felpa-mini":15,"sciarpa-righe":18,"sciarpa-nottolo":15,"guanti":10,"paracollo":10,"papalina":12,"cappello":15,"cappello-velluto":15,"marsupio":10,"borsa-tracolla":10,"sacchetta":10,"foulard":10,"borsa-tela":5,"portachiavi":3};ART.forEach(c=>c.p=PREZZI[c.id]);
 const $=id=>document.getElementById(id),lista=$("capi"),salti=$("salti"),esito=$("esito"),btn=$("invia");
+const EXT=["jpg","webp","png"];
+function foto(el,id){let i=0;el.onerror=()=>{i++;if(i<EXT.length)el.src="foto/catalogo/"+id+"."+EXT[i];else{el.onerror=null;el.removeAttribute("src");el.classList.add("vuota");}};el.src="foto/catalogo/"+id+"."+EXT[0];}
 let ul=null,ns=0;
 CAPI.forEach(c=>{
  if(c.g){const s=document.createElement("section");s.className="sez";s.id="sez-"+ns;
@@ -91,14 +107,14 @@ CAPI.forEach(c=>{
   const a=document.createElement("a");a.href="#sez-"+ns;a.textContent=c.g;salti.appendChild(a);ns++;return;}
  const li=document.createElement("li");
  li.className="capo";
- li.innerHTML=`<div class="info"><strong>${c.nome}</strong>${c.desc}</div>
+ li.innerHTML=`<img class="thumb" alt="" width="72" height="72" loading="lazy"><div class="info"><strong>${c.nome}</strong>${c.desc}</div>
  <span class="prezzo">${c.p} €</span>
  <div class="scelte">
  ${c.colori?`<label>Colore <select id="c-${c.id}">${c.colori.map(t=>`<option>${t}</option>`).join("")}</select></label>`:""}
  <label>Taglia <select id="t-${c.id}">${c.taglie.map(t=>`<option>${t}</option>`).join("")}</select></label>
  <label>Quantità <input type="number" id="q-${c.id}" min="0" max="20" value="0"></label>
  </div>`;
- ul.appendChild(li);});
+ ul.appendChild(li);foto(li.querySelector(".thumb"),c.id);});
 function msg(t,ok){esito.hidden=false;esito.className="esito "+(ok?"ok":"ko");esito.textContent=t;esito.scrollIntoView({block:"center"});}
 $("ordine-form").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -118,7 +134,7 @@ $("ordine-form").addEventListener("submit",async e=>{
   const d=await r.json().catch(()=>({}));
   if(r.ok&&(d.success===true||d.success==="true")){
    msg("Richiesta inviata! Ti contatteremo appena pronti.",true);
-   e.target.reset();
+   e.target.reset();aggiorna();
   }else{throw new Error(d.message||("errore "+r.status));}
  }catch(err){
   msg("Non è stato possibile inviare la richiesta ("+err.message+"). Riprova più tardi oppure scrivici a "+MAIL+" indicando capi, taglie e quantità.",false);
@@ -127,11 +143,15 @@ $("ordine-form").addEventListener("submit",async e=>{
 });
 
 /* ---- Libretto sfogliabile ---- */
-const PAG=[[],["felpa-ricamata"],["felpa-girocollo","felpa-cappuccio"],["giubbotto","pantaloni-tuta"],["giubbotto-bimbo","felpa-bimbo","pantalone-bimbo"],["papalina-bimbo","felpa-mini"],["sciarpa-righe","sciarpa-nottolo","guanti","paracollo"],["papalina","cappello","cappello-velluto"],["marsupio","borsa-tracolla","sacchetta"],["foulard","borsa-tela","portachiavi"]];
+const PAG=[[],["felpa-ricamata","felpa-college"],["felpa-girocollo","felpa-cappuccio"],["giubbotto","pantaloni-tuta"],["giubbotto-bimbo","felpa-bimbo","pantalone-bimbo"],["papalina-bimbo","felpa-mini"],["sciarpa-righe","sciarpa-nottolo","guanti","paracollo"],["papalina","cappello","cappello-velluto"],["marsupio","borsa-tracolla","sacchetta"],["foulard","borsa-tela","portachiavi"]];
 const N=10;let pg=1;
 const img=$("pag"),volta=$("volta"),num=$("num"),chips=$("aggiungi"),riep=$("riepilogo");
-function conta(){return ART.reduce((s,c)=>s+(+$("q-"+c.id).value||0),0);}
-function aggiorna(){const n=conta();riep.innerHTML=n?`Nel tuo ordine: <strong>${n}</strong> ${n===1?"capo":"capi"} · <a href="#ordine-titolo">vai all’ordine ↓</a>`:"";}
+const carrello=$("carrello");
+function righe(){return ART.filter(c=>+$("q-"+c.id).value>0).map(c=>{const q=+$("q-"+c.id).value,t=$("t-"+c.id).value,col=c.colori?$("c-"+c.id).value:"";return{c,q,t,col,sub:q*c.p};});}
+function aggiorna(){const r=righe(),n=r.reduce((s,x)=>s+x.q,0),tot=r.reduce((s,x)=>s+x.sub,0);
+ riep.innerHTML=n?`Nel tuo ordine: <strong>${n}</strong> ${n===1?"capo":"capi"} · <strong>${tot} €</strong> · <a href="#ordine-titolo">vedi il riepilogo ↓</a>`:"";
+ carrello.innerHTML=r.length?`<ul class="righe">${r.map(x=>`<li><span>${x.q} × <strong>${x.c.nome}</strong> <small>(${x.col?x.col+", ":""}${x.t==="Unica"?"taglia unica":"taglia "+x.t})</small></span><span class="imp">${x.sub} €</span><button type="button" class="togli" data-id="${x.c.id}" aria-label="Rimuovi ${x.c.nome}">Rimuovi</button></li>`).join("")}</ul><p class="totale">Totale: <strong>${tot} €</strong></p>`:`<p class="nota">Non hai ancora scelto nessun capo.</p>`;}
+carrello.addEventListener("click",e=>{const b=e.target.closest(".togli");if(b){$("q-"+b.dataset.id).value=0;aggiorna();}});
 const rid=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;let busy=false;
 const src=n=>"foto/libretto/pagina-"+String(n).padStart(2,"0")+".jpg";
 function giro(da,a){busy=true;const avanti=a>da;
@@ -156,6 +176,6 @@ img.onload=()=>{$("errpag").hidden=true;};
 $("prec").onclick=()=>vai(pg-1,true);$("succ").onclick=()=>vai(pg+1,true);
 let x0=null;img.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
 img.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)vai(pg+(d<0?1:-1),true);x0=null;});
-document.querySelectorAll("#capi input[id^=q-]").forEach(i=>i.addEventListener("input",aggiorna));
-vai(1);
+document.querySelectorAll("#capi input,#capi select").forEach(i=>{i.addEventListener("input",aggiorna);i.addEventListener("change",aggiorna);});
+aggiorna();vai(1);
 </script></body></html>
