@@ -5,19 +5,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"><style>
-.gruppo{font-family:"Archivo Black","Arial Black",sans-serif;font-size:1.3rem;padding:1.6rem 0 .3rem;border-top:none!important}
-ul.eventi>li.gruppo+li{border-top:2px solid var(--inchiostro)}
 .prezzo{font-family:"Archivo Black","Arial Black",sans-serif;font-size:1.3rem;text-align:right;white-space:nowrap;user-select:none}
 ul.eventi>li.capo{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;align-items:start}
 .capo>div{flex:none}.capo .scelte{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.4rem}
 .capo input[type=number]{width:4.5rem}
 .libro{text-align:center;margin:1rem 0 .5rem}
-.libro img{width:100%;max-width:520px;height:auto;border:3px solid var(--inchiostro);background:var(--bianco);touch-action:pan-y}
 .comandi{display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-top:1rem}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:.5rem 0}
 .chips button{font:inherit;font-size:1rem;background:var(--bianco);border:3px solid var(--inchiostro);padding:.5rem .9rem;cursor:pointer}
 .chips button:hover{background:var(--giallo)}
 #riepilogo{text-align:center;min-height:1.6em}
+.carta{position:relative;max-width:520px;margin:0 auto;perspective:1600px}
+.carta img{display:block;width:100%;height:auto;border:3px solid var(--inchiostro);background:var(--bianco);touch-action:pan-y}
+.carta img[hidden]{display:none}
+.carta .volta{position:absolute;top:0;left:0;transform-origin:left center;backface-visibility:hidden;pointer-events:none;box-shadow:8px 0 22px rgba(0,0,0,.35)}
+.salti{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0}
+.salti a{border:3px solid var(--inchiostro);background:var(--bianco);padding:.4rem .9rem;text-decoration:none;font-size:1rem}
+.salti a:hover{background:var(--giallo)}
+.sez{margin-top:4.5rem;padding-top:2.2rem;border-top:6px solid var(--inchiostro);scroll-margin-top:1rem}
+.sez-titolo{font-family:"Archivo Black","Arial Black",sans-serif;font-weight:400;font-size:clamp(1.4rem,5vw,1.9rem);line-height:1.1;background:var(--giallo);border:3px solid var(--inchiostro);border-radius:999px;padding:.6rem 1.4rem;margin:0 0 1.2rem;text-align:center}
 </style></head><body>
 <header class="top"><div class="wrap"><a class="logo" href="index.html">Cantiere Nottambuli</a><nav aria-label="Menu principale"><a href="chi-siamo.html">Chi siamo</a><a href="storia.html">La nostra storia</a><a href="2027.html">2027</a><a href="attivita.html">Eventi</a><a href="associarsi.html">Associarsi</a><a href="catalogo.html" aria-current="page">Catalogo</a><a href="contatti.html">Contatti</a></nav></div></header>
 <div class="nastro" aria-hidden="true"></div>
@@ -26,15 +32,16 @@ ul.eventi>li.capo{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;ali
 
 <h2>Sfoglia il libretto</h2>
 <p>Dai un’occhiata a tutto quello che c’è. Quando trovi qualcosa che ti piace, tocca il pulsante <strong>＋</strong> sotto la pagina: lo aggiungiamo al tuo ordine.</p>
-<div class="libro"><img id="pag" alt="Pagina del catalogo" width="1012" height="1432">
+<div class="libro"><div class="carta"><img id="pag" alt="Pagina del catalogo" width="1012" height="1432"><img id="volta" class="volta" alt="" aria-hidden="true" hidden></div>
 <div class="comandi"><button class="btn" type="button" id="prec" aria-label="Pagina precedente">←</button><span id="num" aria-live="polite"></span><button class="btn" type="button" id="succ" aria-label="Pagina successiva">→</button></div></div>
 <div class="chips" id="aggiungi"></div>
 <p id="errpag" class="nota" hidden></p>
 <p id="riepilogo" role="status"></p>
 <h2 id="ordine-titolo">Il tuo ordine</h2>
 <p>Controlla taglie e quantità, poi inserisci i tuoi dati e invia la richiesta.</p>
+<nav class="salti" id="salti" aria-label="Sezioni del catalogo"></nav>
 <form id="ordine-form">
-<ul class="eventi" id="capi"></ul>
+<div id="capi"></div>
 <label class="campo">Nome e cognome <input type="text" name="nome" required autocomplete="name"></label>
 <label class="campo">La tua email <input type="email" name="email" required autocomplete="email"></label>
 <label class="campo">Numero di telefono <input type="tel" name="numero" required autocomplete="tel"></label>
@@ -76,9 +83,13 @@ const CAPI=[
 ];
 const ART=CAPI.filter(c=>c.id);
 const PREZZI={"felpa-ricamata":35,"felpa-girocollo":25,"felpa-cappuccio":28,"giubbotto":55,"pantaloni-tuta":23,"giubbotto-bimbo":45,"felpa-bimbo":23,"pantalone-bimbo":15,"papalina-bimbo":10,"felpa-mini":15,"sciarpa-righe":18,"sciarpa-nottolo":15,"guanti":10,"paracollo":10,"papalina":12,"cappello":15,"cappello-velluto":15,"marsupio":10,"borsa-tracolla":10,"sacchetta":10,"foulard":10,"borsa-tela":5,"portachiavi":3};ART.forEach(c=>c.p=PREZZI[c.id]);
-const $=id=>document.getElementById(id),lista=$("capi"),esito=$("esito"),btn=$("invia");
-CAPI.forEach(c=>{const li=document.createElement("li");
- if(c.g){li.className="gruppo";li.textContent=c.g;lista.appendChild(li);return;}
+const $=id=>document.getElementById(id),lista=$("capi"),salti=$("salti"),esito=$("esito"),btn=$("invia");
+let ul=null,ns=0;
+CAPI.forEach(c=>{
+ if(c.g){const s=document.createElement("section");s.className="sez";s.id="sez-"+ns;
+  s.innerHTML=`<h3 class="sez-titolo">${c.g}</h3>`;ul=document.createElement("ul");ul.className="eventi";s.appendChild(ul);lista.appendChild(s);
+  const a=document.createElement("a");a.href="#sez-"+ns;a.textContent=c.g;salti.appendChild(a);ns++;return;}
+ const li=document.createElement("li");
  li.className="capo";
  li.innerHTML=`<div class="info"><strong>${c.nome}</strong>${c.desc}</div>
  <span class="prezzo">${c.p} €</span>
@@ -87,7 +98,7 @@ CAPI.forEach(c=>{const li=document.createElement("li");
  <label>Taglia <select id="t-${c.id}">${c.taglie.map(t=>`<option>${t}</option>`).join("")}</select></label>
  <label>Quantità <input type="number" id="q-${c.id}" min="0" max="20" value="0"></label>
  </div>`;
- lista.appendChild(li);});
+ ul.appendChild(li);});
 function msg(t,ok){esito.hidden=false;esito.className="esito "+(ok?"ok":"ko");esito.textContent=t;esito.scrollIntoView({block:"center"});}
 $("ordine-form").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -118,13 +129,23 @@ $("ordine-form").addEventListener("submit",async e=>{
 /* ---- Libretto sfogliabile ---- */
 const PAG=[[],["felpa-ricamata"],["felpa-girocollo","felpa-cappuccio"],["giubbotto","pantaloni-tuta"],["giubbotto-bimbo","felpa-bimbo","pantalone-bimbo"],["papalina-bimbo","felpa-mini"],["sciarpa-righe","sciarpa-nottolo","guanti","paracollo"],["papalina","cappello","cappello-velluto"],["marsupio","borsa-tracolla","sacchetta"],["foulard","borsa-tela","portachiavi"]];
 const N=10;let pg=1;
-const img=$("pag"),num=$("num"),chips=$("aggiungi"),riep=$("riepilogo");
+const img=$("pag"),volta=$("volta"),num=$("num"),chips=$("aggiungi"),riep=$("riepilogo");
 function conta(){return ART.reduce((s,c)=>s+(+$("q-"+c.id).value||0),0);}
 function aggiorna(){const n=conta();riep.innerHTML=n?`Nel tuo ordine: <strong>${n}</strong> ${n===1?"capo":"capi"} · <a href="#ordine-titolo">vai all’ordine ↓</a>`:"";}
-function vai(n){pg=Math.min(N,Math.max(1,n));
- img.src="foto/libretto/pagina-"+String(pg).padStart(2,"0")+".jpg";
+const rid=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;let busy=false;
+const src=n=>"foto/libretto/pagina-"+String(n).padStart(2,"0")+".jpg";
+function giro(da,a){busy=true;const avanti=a>da;
+ if(avanti){volta.src=src(da);img.src=src(a);}else{volta.src=src(a);}
+ volta.hidden=false;
+ const k=avanti?[{transform:"rotateY(0deg)",opacity:1},{transform:"rotateY(-75deg)",opacity:1,offset:.6},{transform:"rotateY(-110deg)",opacity:0}]
+  :[{transform:"rotateY(-110deg)",opacity:0},{transform:"rotateY(-75deg)",opacity:1,offset:.4},{transform:"rotateY(0deg)",opacity:1}];
+ const an=volta.animate(k,{duration:700,easing:"ease-in-out",fill:"forwards"});
+ an.onfinish=()=>{img.src=src(pg);volta.hidden=true;an.cancel();busy=false;};}
+function vai(n,anim){const prima=pg;pg=Math.min(N,Math.max(1,n));
  num.textContent=pg+" / "+N;img.alt="Pagina "+pg+" di "+N+" del catalogo";
- if(pg<N)new Image().src="foto/libretto/pagina-"+String(pg+1).padStart(2,"0")+".jpg";
+ if(anim&&pg!==prima&&!rid&&!busy&&typeof volta.animate==="function")giro(prima,pg);else img.src=src(pg);
+ if(pg<N)new Image().src=src(pg+1);
+ if(pg>1)new Image().src=src(pg-1);
  chips.innerHTML="";
  (PAG[pg-1]||[]).forEach(id=>{const c=ART.find(x=>x.id===id);if(!c)return;
   const b=document.createElement("button");b.type="button";b.textContent="＋ "+c.nome;
@@ -132,9 +153,9 @@ function vai(n){pg=Math.min(N,Math.max(1,n));
   chips.appendChild(b);});}
 img.onerror=()=>{const e=$("errpag");e.hidden=false;e.textContent="Pagina non trovata: controlla che il file "+img.getAttribute("src")+" sia nel repository.";};
 img.onload=()=>{$("errpag").hidden=true;};
-$("prec").onclick=()=>vai(pg-1);$("succ").onclick=()=>vai(pg+1);
+$("prec").onclick=()=>vai(pg-1,true);$("succ").onclick=()=>vai(pg+1,true);
 let x0=null;img.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
-img.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)vai(pg+(d<0?1:-1));x0=null;});
+img.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)vai(pg+(d<0?1:-1),true);x0=null;});
 document.querySelectorAll("#capi input[id^=q-]").forEach(i=>i.addEventListener("input",aggiorna));
 vai(1);
 </script></body></html>
