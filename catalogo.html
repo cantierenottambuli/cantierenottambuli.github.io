@@ -1,40 +1,56 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catalogo · Cantiere Nottambuli</title>
+<meta name="description" content="Il catalogo degli indumenti del Cantiere Nottambuli. Scegli taglia e quantità e invia la richiesta.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
-<header class="top"><div class="wrap"><a class="logo" href="index.html">Cantiere Nottambuli</a><nav aria-label="Menu principale"><a href="chi-siamo.html">Chi siamo</a><a href="attivita.html">Eventi</a><a href="associarsi.html">Associarsi</a><a href="catalogo.html" aria-current="page">Catalogo</a><a href="contatti.html">Contatti</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="index.html">Cantiere Nottambuli</a><nav aria-label="Menu principale"><a href="chi-siamo.html">Chi siamo</a><a href="storia.html">La nostra storia</a><a href="2027.html">2027</a><a href="attivita.html">Eventi</a><a href="associarsi.html">Associarsi</a><a href="catalogo.html" aria-current="page">Catalogo</a><a href="contatti.html">Contatti</a></nav></div></header>
 <div class="nastro" aria-hidden="true"></div>
 <main><div class="wrap"><h1>Catalogo</h1>
 <p>Scegli gli indumenti che vuoi, indica taglia e quantità e invia la richiesta. Il pagamento è a offerta libera.</p>
-<form id="ordine-form" action="https://formsubmit.co/cantierenottambuli1@gmail.com" method="POST">
+<form id="ordine-form">
 <ul class="eventi" id="capi"></ul>
-<label class="campo">Nome e cognome <input type="text" name="nome" required></label>
-<label class="campo">La tua email <input type="email" name="email" required></label>
-<label class="campo">Note (facoltative) <textarea name="note" rows="3"></textarea></label>
-<input type="hidden" name="ordine" id="ordine">
-<input type="hidden" name="_subject" value="Nuova richiesta dal catalogo">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_next" value="https://cantierenottambuli.github.io/grazie.html">
-<input type="hidden" name="_autoresponse" value="Ciao! Abbiamo ricevuto la tua richiesta dal catalogo di Cantiere Nottambuli. Ti contatteremo presto per accordarci sul ritiro. Il pagamento è a offerta libera. Grazie!">
+<label class="campo">Nome e cognome <input type="text" name="nome" required autocomplete="name"></label>
+<label class="campo">La tua email <input type="email" name="email" required autocomplete="email"></label>
+<label class="campo">Numero di telefono <input type="tel" name="numero" required autocomplete="tel"></label>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-<button class="btn" type="submit">Invia la richiesta</button></form></div></main>
+<button class="btn" type="submit" id="invia">Invia la richiesta</button>
+<p id="esito" role="status" class="esito" hidden></p></form></div></main>
 <footer><div class="wrap">© 2026 Cantiere Nottambuli · [Codice fiscale / dati associazione]</div></footer><script>
+const MAIL="cantierenottambuli1@gmail.com";
 const CAPI=[
  {id:"tshirt",nome:"T-shirt",desc:"Cotone, logo Cantiere Nottambuli",taglie:["S","M","L","XL"]},
  {id:"felpa",nome:"Felpa",desc:"Con cappuccio",taglie:["S","M","L","XL"]},
  {id:"cappellino",nome:"Cappellino",desc:"Taglia unica",taglie:["Unica"]},
  {id:"borsa",nome:"Borsa in tela",desc:"Taglia unica",taglie:["Unica"]}
 ];
-const lista=document.getElementById("capi");
+const $=id=>document.getElementById(id),lista=$("capi"),esito=$("esito"),btn=$("invia");
 CAPI.forEach(c=>{const li=document.createElement("li");li.className="capo";
  li.innerHTML=`<div><strong>${c.nome}</strong>${c.desc}</div>
  <label>Taglia <select id="t-${c.id}">${c.taglie.map(t=>`<option>${t}</option>`).join("")}</select></label>
  <label>Quantità <input type="number" id="q-${c.id}" min="0" max="20" value="0"></label>`;lista.appendChild(li);});
-document.getElementById("ordine-form").addEventListener("submit",e=>{
- const righe=CAPI.filter(c=>+document.getElementById("q-"+c.id).value>0)
-  .map(c=>`${document.getElementById("q-"+c.id).value} x ${c.nome} (taglia ${document.getElementById("t-"+c.id).value})`);
- if(!righe.length){e.preventDefault();alert("Scegli almeno un capo (quantità maggiore di 0).");return;}
- document.getElementById("ordine").value=righe.join(" | ");});
+function msg(t,ok){esito.hidden=false;esito.className="esito "+(ok?"ok":"ko");esito.textContent=t;esito.scrollIntoView({block:"center"});}
+$("ordine-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const righe=CAPI.filter(c=>+$("q-"+c.id).value>0).map(c=>`${$("q-"+c.id).value} x ${c.nome} (taglia ${$("t-"+c.id).value})`);
+ if(!righe.length){msg("Scegli almeno un capo: metti una quantità maggiore di 0.",false);return;}
+ const f=new FormData(e.target);
+ f.set("ordine",righe.join(" | "));
+ f.set("_subject","Nuova richiesta dal catalogo");
+ f.set("_template","table");
+ f.set("_autoresponse","Ciao! Abbiamo ricevuto la tua richiesta dal catalogo di Cantiere Nottambuli. Ti contatteremo presto per accordarci sul ritiro. Il pagamento è a offerta libera. Grazie!");
+ btn.disabled=true;btn.textContent="Invio in corso...";
+ try{
+  const r=await fetch("https://formsubmit.co/ajax/"+MAIL,{method:"POST",headers:{Accept:"application/json"},body:f});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok&&(d.success===true||d.success==="true")){
+   msg("Richiesta inviata! Ti abbiamo mandato una email di conferma (controlla anche lo spam).",true);
+   e.target.reset();
+  }else{throw new Error(d.message||("errore "+r.status));}
+ }catch(err){
+  msg("Non è stato possibile inviare la richiesta ("+err.message+"). Riprova più tardi oppure scrivici a "+MAIL+" indicando capi, taglie e quantità.",false);
+ }
+ btn.disabled=false;btn.textContent="Invia la richiesta";
+});
 </script></body></html>
