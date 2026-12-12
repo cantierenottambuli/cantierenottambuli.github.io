@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La nostra storia · Cantiere Nottambuli</title>
+<meta name="description" content="I carri allegorici del Cantiere Nottambuli dal 1961 a oggi: foto, anno e titolo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html">Cantiere Nottambuli</a><nav aria-label="Menu principale"><a href="chi-siamo.html">Chi siamo</a><a href="storia.html" aria-current="page">La nostra storia</a><a href="2027.html">2027</a><a href="attivita.html">Eventi</a><a href="associarsi.html">Associarsi</a><a href="catalogo.html">Catalogo</a><a href="contatti.html">Contatti</a></nav></div></header>
+<div class="nastro" aria-hidden="true"></div>
+<main><div class="wrap"><h1>La nostra storia</h1>
+<p>I nostri carri, anno per anno. Tocca una foto per ingrandirla.</p>
+<div class="griglia" id="griglia"></div>
+<p id="vuoto" class="nota" hidden>Le foto arriveranno presto.</p>
+<dialog id="zoom"><img alt=""><p></p><button class="btn" type="button">Chiudi</button></dialog></div></main>
+<footer><div class="wrap">© 2026 Cantiere Nottambuli · [Codice fiscale / dati associazione]</div></footer><script>
+/* MODIFICA: una riga per ogni foto -> {a:ANNO, t:"Titolo", f:"nome-file.jpg"}
+   Le foto stanno nella cartella foto/storia/ del repository. */
+const FOTO=[
+ // {a:1961, t:"Titolo del carro", f:"1961-titolo.jpg"},
+];
+const g=document.getElementById("griglia"),z=document.getElementById("zoom");
+FOTO.sort((x,y)=>x.a-y.a).forEach(o=>{
+ const fg=document.createElement("figure"),im=new Image();
+ im.src="foto/storia/"+o.f;im.alt=o.a+" - "+o.t;im.loading="lazy";im.decoding="async";
+ im.onclick=()=>{z.querySelector("img").src=im.src;z.querySelector("p").textContent=o.a+" · "+o.t;z.showModal();};
+ const c=document.createElement("figcaption");c.innerHTML="<b></b> ";c.firstChild.textContent=o.a;c.append(o.t);
+ fg.append(im,c);g.append(fg);});
+if(!FOTO.length)document.getElementById("vuoto").hidden=false;
+z.querySelector("button").onclick=()=>z.close();
+z.addEventListener("click",e=>{if(e.target===z)z.close();});
+</script></body></html>
